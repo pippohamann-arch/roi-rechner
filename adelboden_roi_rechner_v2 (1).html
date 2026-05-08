@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROI-Rechner – HoReCa Aussendienst | Adelboden</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  background: #F7F7F5;
+  color: #1A1A18;
+  min-height: 100vh;
+  padding: 3rem 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.page { width: 100%; max-width: 900px; }
+
+.header { margin-bottom: 2rem; }
+
+.logo-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.logo-dot { width: 8px; height: 8px; border-radius: 50%; background: #1D9E75; flex-shrink: 0; }
+.logo-text { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #888780; }
+
+h1 { font-size: 22px; font-weight: 500; color: #1A1A18; margin-bottom: 0.25rem; }
+.subtitle { font-size: 13px; color: #888780; }
+
+.section-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #B4B2A9;
+  margin-bottom: 0.75rem;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 0.5px solid #D3D1C7;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 2rem;
+}
+
+.input-group { display: flex; flex-direction: column; gap: 8px; }
+
+.input-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.input-label { font-size: 13px; color: #444441; }
+.input-source { font-size: 10px; color: #B4B2A9; font-style: italic; }
+.input-val { font-size: 15px; font-weight: 500; color: #1D9E75; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #D3D1C7;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #1D9E75;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px #1D9E75;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #1D9E75;
+  cursor: pointer;
+  border: 2px solid #fff;
+}
+
+.fixed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.fixed-item {
+  background: #F7F7F5;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+.fixed-key {
+  font-size: 10px;
+  color: #B4B2A9;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.fixed-val { font-size: 13px; font-weight: 500; color: #1A1A18; }
+
+.scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1rem;
+}
+
+.sc-card {
+  background: #FFFFFF;
+  border: 0.5px solid #D3D1C7;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+.sc-card.mid {
+  border: 1.5px solid #1D9E75;
+  background: #FAFFFE;
+}
+
+.sc-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+.tag-cons { background: #F1EFE8; color: #5F5E5A; }
+.tag-mid  { background: #E1F5EE; color: #0F6E56; }
+.tag-opt  { background: #F1EFE8; color: #5F5E5A; }
+
+.sc-assumption {
+  font-size: 11px;
+  color: #B4B2A9;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 0.5px solid #F1EFE8;
+  line-height: 1.5;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.metric-name { font-size: 12px; color: #888780; }
+.metric-val  { font-size: 13px; font-weight: 500; color: #1A1A18; }
+
+hr.div { border: none; border-top: 0.5px solid #D3D1C7; margin: 10px 0; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.kpi-box {
+  background: #F7F7F5;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+.sc-card.mid .kpi-box { background: #E1F5EE; }
+.kpi-label { font-size: 10px; color: #B4B2A9; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.kpi-val   { font-size: 16px; font-weight: 500; color: #1A1A18; }
+.kpi-val.green { color: #1D9E75; }
+
+.invest-bar {
+  background: #FFFFFF;
+  border: 0.5px solid #D3D1C7;
+  border-radius: 10px;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.invest-label { font-size: 13px; color: #444441; }
+.invest-detail { font-size: 11px; color: #B4B2A9; margin-top: 2px; }
+.invest-val { font-size: 17px; font-weight: 500; color: #1A1A18; text-align: right; }
+
+.legend {
+  background: #FFFFFF;
+  border: 0.5px solid #D3D1C7;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.legend-title { font-size: 12px; font-weight: 500; color: #444441; margin-bottom: 1rem; }
+.legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.legend-item { border-left: 2px solid #D3D1C7; padding-left: 0.75rem; }
+.legend-item-title { font-size: 12px; font-weight: 500; color: #1A1A18; margin-bottom: 4px; }
+.legend-item-text  { font-size: 11px; color: #888780; line-height: 1.65; }
+.legend-source { font-size: 10px; color: #B4B2A9; margin-top: 4px; font-style: italic; }
+
+.footer { text-align: center; font-size: 11px; color: #B4B2A9; padding-bottom: 2rem; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo-line">
+      <div class="logo-dot"></div>
+      <span class="logo-text">KI HAMANN Consulting & Training</span>
+    </div>
+    <h1>ROI-Rechner – HoReCa Aussendienst</h1>
+    <p class="subtitle">Adelboden Mineralquellen AG · Ihre Zahlen, Ihre Rechnung · Vertraulich</p>
+  </div>
+
+  <p class="section-label">Ihre Eingaben</p>
+  <div class="card">
+    <div class="inputs-grid">
+
+      <div class="input-group">
+        <div class="input-top">
+          <span class="input-label">Jahresumsatz pro ADM (HoReCa)</span>
+          <span class="input-val" id="out-rev"></span>
+        </div>
+        <input type="range" min="300000" max="1500000" step="50000" value="850000" id="adm-rev" oninput="calc()">
+        <span class="input-source">Ihre Schätzung</span>
+      </div>
+
+      <div class="input-group">
+        <div class="input-top">
+          <span class="input-label">Vollkosten ADM pro Stunde</span>
+          <span class="input-val" id="out-rate"></span>
+        </div>
+        <input type="range" min="60" max="150" step="5" value="85" id="adm-rate" oninput="calc()">
+        <span class="input-source">Lohn + Fahrzeug + Spesen</span>
+      </div>
+
+      <div class="input-group">
+        <div class="input-top">
+          <span class="input-label">Heutige Abschlussquote Kaltakquise</span>
+          <span class="input-val" id="out-conv"></span>
+        </div>
+        <input type="range" min="0.5" max="5" step="0.1" value="1.5" id="conv" oninput="calc()">
+        <span class="input-source">Ihre Einschätzung (heute)</span>
+      </div>
+
+      <div class="input-group">
+        <div class="input-top">
+          <span class="input-label">Jahresumsatz Neukunde HoReCa Jahr 1</span>
+          <span class="input-val" id="out-nk"></span>
+        </div>
+        <input type="range" min="500" max="8000" step="250" value="2500" id="nk-val" oninput="calc()">
+        <span class="input-source">Durchschnitt Ihre Neukunden</span>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="section-label">Fixe Annahmen (validiert mit Eugen Maurer)</p>
+  <div class="fixed-grid">
+    <div class="fixed-item">
+      <div class="fixed-key">ADMs Aussendienst</div>
+      <div class="fixed-val">6 Personen</div>
+    </div>
+    <div class="fixed-item">
+      <div class="fixed-key">Kaltakquisen / Jahr</div>
+      <div class="fixed-val">5'760 total</div>
+    </div>
+    <div class="fixed-item">
+      <div class="fixed-key">Besuchsstruktur</div>
+      <div class="fixed-val">4 Feldtage × 6 KA × 40 Wochen</div>
+    </div>
+  </div>
+
+  <p class="section-label">Drei Szenarien</p>
+  <div class="scenarios">
+
+    <div class="sc-card">
+      <span class="sc-tag tag-cons">Konservativ</span>
+      <div class="sc-assumption" id="ass-c"></div>
+      <div class="metric-row"><span class="metric-name">Coaching-Hebel</span><span class="metric-val" id="c-coach"></span></div>
+      <div class="metric-row"><span class="metric-name">Besuchs-Qualität</span><span class="metric-val" id="c-visit"></span></div>
+      <div class="metric-row"><span class="metric-name">Status quo Kosten</span><span class="metric-val" id="c-sq"></span></div>
+      <hr class="div">
+      <div class="metric-row">
+        <span class="metric-name" style="font-weight:500; color:#1A1A18;">Jahreswert</span>
+        <span class="metric-val" style="font-size:16px;" id="c-total"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Break-Even</div>
+          <div class="kpi-val" id="c-be"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">ROI</div>
+          <div class="kpi-val" id="c-roi"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-card mid">
+      <span class="sc-tag tag-mid">Realistisch</span>
+      <div class="sc-assumption" id="ass-m"></div>
+      <div class="metric-row"><span class="metric-name">Coaching-Hebel</span><span class="metric-val" id="m-coach"></span></div>
+      <div class="metric-row"><span class="metric-name">Besuchs-Qualität</span><span class="metric-val" id="m-visit"></span></div>
+      <div class="metric-row"><span class="metric-name">Status quo Kosten</span><span class="metric-val" id="m-sq"></span></div>
+      <hr class="div">
+      <div class="metric-row">
+        <span class="metric-name" style="font-weight:500; color:#1A1A18;">Jahreswert</span>
+        <span class="metric-val" style="font-size:16px; color:#1D9E75;" id="m-total"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Break-Even</div>
+          <div class="kpi-val green" id="m-be"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">ROI</div>
+          <div class="kpi-val green" id="m-roi"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-card">
+      <span class="sc-tag tag-opt">Optimistisch</span>
+      <div class="sc-assumption" id="ass-o"></div>
+      <div class="metric-row"><span class="metric-name">Coaching-Hebel</span><span class="metric-val" id="o-coach"></span></div>
+      <div class="metric-row"><span class="metric-name">Besuchs-Qualität</span><span class="metric-val" id="o-visit"></span></div>
+      <div class="metric-row"><span class="metric-name">Status quo Kosten</span><span class="metric-val" id="o-sq"></span></div>
+      <hr class="div">
+      <div class="metric-row">
+        <span class="metric-name" style="font-weight:500; color:#1A1A18;">Jahreswert</span>
+        <span class="metric-val" style="font-size:16px;" id="o-total"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Break-Even</div>
+          <div class="kpi-val" id="o-be"></div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">ROI</div>
+          <div class="kpi-val" id="o-roi"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="invest-bar">
+    <div>
+      <div class="invest-label">Investition Jahr 1 (total)</div>
+      <div class="invest-detail">Pilot netto CHF 1'450 + Setup CHF 16'500 + Wartung Standard 11 Monate CHF 6'490</div>
+    </div>
+    <div class="invest-val">CHF 24'440</div>
+  </div>
+
+  <p class="section-label">Herleitung</p>
+  <div class="legend">
+    <div class="legend-grid">
+      <div class="legend-item">
+        <div class="legend-item-title">Coaching-Hebel (Haupthebel)</div>
+        <div class="legend-item-text">
+          Performance-Gap Top/Bottom-Performer: 25–35% in B2B-Teams.<br>
+          Datenbasiertes Coaching hebt die 2 schwächsten ADMs gezielt an.<br>
+          <strong>Formel:</strong> 2 ADMs × Lift-% × Jahresumsatz pro ADM<br>
+          Szenarios: 5% / 10% / 15% Lift
+        </div>
+        <div class="legend-source">McKinsey B2B Sales Productivity 2023 · Bain Commercial Excellence 2023</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-item-title">Besuchs-Qualität (Beleg-Hebel)</div>
+        <div class="legend-item-text">
+          A/B/C-Klassifizierung und strukturierte Gesprächsvorbereitung erhöhen die Abschlussquote. Nicht mehr Besuche — bessere Besuche.<br>
+          <strong>Formel:</strong> (neue % − heutige %) × 5'760 Kaltakquisen × Neukunden-Wert<br>
+          Szenarios: +13% / +27% / +47% Conversion-Lift
+        </div>
+        <div class="legend-source">Basis: validierte Besuchsstruktur Eugen Maurer · BCG B2B Engagement 2023</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-item-title">Status quo Kosten (Flanke)</div>
+        <div class="legend-item-text">
+          Verdeckte Kosten die heute nicht bilanziert werden:<br>
+          ADM-Fluktuation 10–15%/Jahr in der Getränkebranche, 4 Monate Einarbeitung bei 60% Produktivitätsverlust = CHF 21'600 pro Wechsel.<br>
+          Szenarios: CHF 23'000 / 26'450 / 29'900
+        </div>
+        <div class="legend-source">Branchenwert Getränkeindustrie CH · konservativ anteilig pro Jahr</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-item-title">ROI & Break-Even</div>
+        <div class="legend-item-text">
+          <strong>ROI</strong> = (Jahreswert − CHF 24'440) / CHF 24'440 × 100%<br>
+          <strong>Break-Even (Tage)</strong> = CHF 24'440 / Jahreswert × 365<br><br>
+          Alle Eingaben sind Ihre eigenen Zahlen. Die Rechnung gehört Ihnen.
+        </div>
+        <div class="legend-source">Investition: Pilot netto 1'450 + Setup 16'500 + Wartung Standard 11 Mt. 6'490 = CHF 24'440</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">KI HAMANN Consulting & Training · ki-hamann.ch · Vertraulich · <span id="today"></span></div>
+
+</div>
+<script>
+document.getElementById('today').textContent = new Date().toLocaleDateString('de-CH');
+
+function chf(n) {
+  return 'CHF\u00a0' + Math.round(n).toLocaleString('de-CH');
+}
+function pct(n) {
+  return Math.round(n).toLocaleString('de-CH') + '\u00a0%';
+}
+function days(n) {
+  var d = Math.round(n);
+  return d + (d === 1 ? ' Tag' : ' Tage');
+}
+
+function calc() {
+  var admRev  = parseFloat(document.getElementById('adm-rev').value);
+  var rate    = parseFloat(document.getElementById('adm-rate').value);
+  var convPct = parseFloat(document.getElementById('conv').value);
+  var nkVal   = parseFloat(document.getElementById('nk-val').value);
+
+  document.getElementById('out-rev').textContent  = 'CHF\u00a0' + Math.round(admRev).toLocaleString('de-CH');
+  document.getElementById('out-rate').textContent = 'CHF\u00a0' + rate;
+  document.getElementById('out-conv').textContent = convPct.toFixed(1).replace('.', ',') + '\u00a0%';
+  document.getElementById('out-nk').textContent   = 'CHF\u00a0' + Math.round(nkVal).toLocaleString('de-CH');
+
+  var INVEST = 24440;
+  var COLD   = 5760;
+  var baseConv = convPct / 100;
+
+  var liftFactors = [0.05, 0.10, 0.15];
+  var convLifts   = [1.13, 1.27, 1.47];
+  var sqVals      = [23000, 26450, 29900];
+  var ids         = ['c', 'm', 'o'];
+  var labels      = [
+    'Coaching +5% · Conversion +13%',
+    'Coaching +10% · Conversion +27%',
+    'Coaching +15% · Conversion +47%'
+  ];
+
+  ids.forEach(function(id, i) {
+    var coach = 2 * liftFactors[i] * admRev;
+    var newConv = baseConv * convLifts[i];
+    var baseNK = Math.round(COLD * baseConv);
+    var newNK  = Math.round(COLD * newConv);
+    var visit  = (newNK - baseNK) * nkVal;
+    var sq     = sqVals[i];
+    var total  = coach + visit + sq;
+    var roi    = (total - INVEST) / INVEST * 100;
+    var be     = INVEST / total * 365;
+
+    document.getElementById('ass-' + id).textContent = labels[i];
+    document.getElementById(id + '-coach').textContent = chf(coach);
+    document.getElementById(id + '-visit').textContent = chf(visit);
+    document.getElementById(id + '-sq').textContent    = chf(sq);
+    document.getElementById(id + '-total').textContent = chf(total);
+    document.getElementById(id + '-roi').textContent   = pct(roi);
+    document.getElementById(id + '-be').textContent    = days(be);
+  });
+}
+calc();
+</script>
+</body>
+</html>
